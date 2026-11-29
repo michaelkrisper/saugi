@@ -1,6 +1,6 @@
 # Server
 
-The app runs on the own server at https://roscoe.krisperapps.de/: Caddy in
+The app runs on the own server: Caddy in
 front, a small Node service behind it. The service holds two secrets: the code
 word that opens the app and the vacuums' sign-in.
 
