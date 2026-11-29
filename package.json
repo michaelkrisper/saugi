@@ -14,7 +14,7 @@
     "check": "npm run lint && npm test"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.8"
+    "@biomejs/biome": "^2.6.9"
   },
   "engines": {
     "node": ">=26"
