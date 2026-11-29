@@ -97,7 +97,14 @@ test('the code word opens the api', async () => {
   }
   assert.equal((await call('/api/nothing', { cookie })).status, 404);
 
-  // The sign-in survives a restart, and another code word locks the old cookie out.
+  // Every browser has a session of its own, stored as something else than the cookie.
+  const second = await call('/api/unlock', { method: 'POST', body: { code: 'open sesame' } });
+  assert.notEqual(second.headers.get('set-cookie').split(';')[0], cookie);
+  const sessions = readFileSync(join(dir, 'sessions.json'), 'utf8');
+  assert.equal(Object.keys(JSON.parse(sessions)).length, 2);
+  assert.ok(!sessions.includes(cookie.split('=')[1]));
+
+  // The sign-in and the session survive a restart, and another code word locks the old cookie out.
   const again = await start({ code: 'open sesame', dir });
   assert.equal((await (await again('/api/state', { cookie })).json()).rr.name, 'Roscoe');
   const other = await start({ code: 'changed', dir });
@@ -107,6 +114,17 @@ test('the code word opens the api', async () => {
   assert.equal((await (await call('/api/state', { cookie })).json()).mi, null);
   assert.equal((await call('/api/rr', { method: 'DELETE', cookie })).status, 200);
   assert.deepEqual(await (await call('/api/state', { cookie })).json(), { rr: null, rooms: {}, mi: null });
+});
+
+test('a session ends after a year', async () => {
+  let now = 1_000_000;
+  const call = await start({ code: 'open sesame', dir: undefined, now: () => now });
+  const unlocked = await call('/api/unlock', { method: 'POST', body: { code: 'open sesame' } });
+  const cookie = unlocked.headers.get('set-cookie').split(';')[0];
+  now += 365 * 24 * 3600 - 1;
+  assert.equal((await call('/api/state', { cookie })).status, 200);
+  now += 1;
+  assert.equal((await call('/api/state', { cookie })).status, 401);
 });
 
 test('guessing the code word is limited, and a foreign site may not try', async () => {

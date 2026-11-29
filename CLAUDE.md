@@ -36,8 +36,9 @@ node scripts/browser-check.mjs http://localhost:8792 [outdir]   # headless Chrom
 
 - Access (`server/access.js`): `SITE_CODE` (on the server in
   `/etc/krisperapps/saugi.env`, never in the repo or in output) is the code word.
-  `POST /api/unlock` sets the cookie `roscoe_access` (HMAC of the code word, HttpOnly);
-  without it `/api` answers 401. Without `SITE_CODE` there is no `/api`
+  `POST /api/unlock` sets the cookie `roscoe_access` (HttpOnly): a random session per
+  browser, good for a year, kept in `DATA_DIR/sessions.json` as an HMAC with the code
+  word (another code word ends them all); without it `/api` answers 401. Without `SITE_CODE` there is no `/api`
   and the app cannot work.
 - Sign-in (`server/vacuums.js`): the server keeps it in `DATA_DIR/config.json`
   (Roborock `rriot` and device key, Xiaomi session) and runs the protocol modules from

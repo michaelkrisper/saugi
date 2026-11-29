@@ -21,9 +21,10 @@ The service has no dependencies; nothing is installed on the server.
 | Secret | Where |
 |---|---|
 | Code word | `SITE_CODE=...` in `/etc/krisperapps/saugi.env` (root:saugi, 640); restart the service after a change. Changing it locks every browser out until the new word is entered. Without it the app does not work (`/api` answers 404). |
+| Signed-in browsers | `/var/lib/saugi/sessions.json` (mode 600): one entry per browser that entered the code word, good for a year. Deleting it (service stopped) locks every browser out until the code word is entered again. |
 | Sign-in to Roborock and Xiaomi | `/var/lib/saugi/config.json` (`DATA_DIR`, mode 600), written by the service when someone signs in through the app. Deleting it (service stopped) signs the app out. |
 
-Neither ever reaches a browser: the app gets a cookie derived from the code word
+None of them ever reaches a browser: the app gets a cookie with a random session
 and, from `/api/state`, the vacuums' names and rooms.
 
 ## Requests
